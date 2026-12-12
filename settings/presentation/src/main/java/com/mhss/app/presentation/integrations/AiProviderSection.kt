@@ -83,6 +83,11 @@ fun AiProviderSection(
             icon = painterResource(id = R.drawable.ic_openrouter)
         ),
         ProviderOption(
+            provider = AiProvider.DeepSeek,
+            label = stringResource(R.string.deepseek),
+            icon = painterResource(id = R.drawable.ic_deepseek)
+        ),
+        ProviderOption(
             provider = AiProvider.LmStudio,
             label = stringResource(R.string.lm_studio),
             icon = painterResource(id = R.drawable.ic_lmstudio)

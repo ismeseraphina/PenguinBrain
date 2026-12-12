@@ -53,6 +53,14 @@ enum class AiProvider(
         keyInfoUrl = "https://openrouter.ai/keys",
         modelsInfoUrl = "https://openrouter.ai/models"
     ),
+    DeepSeek(
+        id = 7,
+        keyPref = PrefsConstants.DEEPSEEK_KEY,
+        modelPref = PrefsConstants.DEEPSEEK_MODEL_KEY,
+        defaultModel = "deepseek-flash",
+        keyInfoUrl = "https://platform.deepseek.com/api_keys",
+        modelsInfoUrl = "https://api-docs.deepseek.com/"
+    ),
     LmStudio(
         id = 5,
         keyPref = null,

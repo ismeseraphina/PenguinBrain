@@ -12,6 +12,7 @@ import ai.koog.prompt.executor.clients.google.GoogleLLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIClientSettings
 import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openrouter.OpenRouterLLMClient
+import ai.koog.prompt.executor.clients.deepseek.DeepSeekLLMClient
 import ai.koog.prompt.executor.llms.SingleLLMPromptExecutor
 import ai.koog.prompt.executor.model.PromptExecutor
 import ai.koog.prompt.executor.ollama.client.OllamaClient
@@ -20,6 +21,7 @@ import ai.koog.prompt.message.Message
 import ai.koog.prompt.params.LLMParams
 import com.mhss.app.data.EmptyAiClient
 import com.mhss.app.data.buildChatPrompt
+import com.mhss.app.data.llmParams
 import com.mhss.app.data.buildChatSystemMessage
 import com.mhss.app.data.getRootCause
 import com.mhss.app.data.nowMillis
@@ -105,6 +107,7 @@ class AiRepositoryImpl(
     private var chatSystemMessage = ""
     private var llmExecutor: PromptExecutor? = null
     private var llModel: LLModel? = null
+    private var currentProvider: AiProvider = AiProvider.None
     private var toolsEnabled: Boolean = false
 
     init {
@@ -154,6 +157,7 @@ class AiRepositoryImpl(
 
             llModel?.let {
                 llmExecutor = aiProvider.getExecutor(key, customUrl, it)
+                currentProvider = aiProvider
             }
 
             chatSystemMessage = buildChatSystemMessage(toolsEnabledPreferenceValue)
@@ -164,7 +168,7 @@ class AiRepositoryImpl(
         val client = llmExecutor ?: return AssistantResult.OtherError()
         val model = llModel ?: return AssistantResult.OtherError()
 
-        val llmPrompt = prompt("user_prompt", LLMParams()) {
+        val llmPrompt = prompt("user_prompt", currentProvider.llmParams()) {
             user(prompt)
         }
 
@@ -199,7 +203,7 @@ class AiRepositoryImpl(
                 }
 
                 val result = executor.execute(
-                    prompt = currentMessages.buildChatPrompt(chatSystemMessage),
+                    prompt = currentMessages.buildChatPrompt(chatSystemMessage, currentProvider.llmParams()),
                     model = model,
                     tools = if (toolsEnabled) toolDescriptors else emptyList()
                 )
@@ -359,6 +363,7 @@ private fun AiProvider.getExecutor(key: String, customUrl: String, llModel: LLMo
             )
         )
         AiProvider.OpenRouter -> OpenRouterLLMClient(apiKey = key)
+        AiProvider.DeepSeek -> DeepSeekLLMClient(apiKey = key)
         AiProvider.Ollama -> if (customUrl.isBlank()) OllamaClient() else OllamaClient(customUrl)
         AiProvider.LmStudio -> OpenAILLMClient(
             apiKey = "",

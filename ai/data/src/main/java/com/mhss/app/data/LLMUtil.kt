@@ -12,6 +12,8 @@ import com.mhss.app.domain.model.AiMessage
 import com.mhss.app.domain.toolsSystemMessage
 import com.mhss.app.preferences.domain.model.AiProvider
 import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DayOfWeekNames
@@ -23,7 +25,12 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 
-fun List<AiMessage>.buildChatPrompt(systemMessage: String) = prompt("chat_prompt", LLMParams()) {
+/** DeepSeek V4 thinks by default and then needs reasoning_content echoed back with tools; plain chat + tools is what the app needs. */
+fun AiProvider.llmParams(): LLMParams = if (this == AiProvider.DeepSeek) {
+    LLMParams(additionalProperties = mapOf("thinking" to buildJsonObject { put("type", "disabled") }))
+} else LLMParams()
+
+fun List<AiMessage>.buildChatPrompt(systemMessage: String, params: LLMParams = LLMParams()) = prompt("chat_prompt", params) {
     system(systemMessage)
     forEach { message ->
         when (message) {
@@ -104,6 +111,7 @@ fun AiProvider.toLLMProvider() = when (this) {
     AiProvider.Gemini -> LLMProvider.Google
     AiProvider.Anthropic -> LLMProvider.Anthropic
     AiProvider.OpenRouter -> LLMProvider.OpenRouter
+    AiProvider.DeepSeek -> LLMProvider.DeepSeek
     AiProvider.Ollama -> LLMProvider.Ollama
     AiProvider.LmStudio -> LLMProvider.OpenAI
     AiProvider.None -> LLMProvider.OpenAI // just a placeholder
