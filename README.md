@@ -55,6 +55,7 @@ Every push to `master` builds a debug APK with GitHub Actions:
 4. Do the same on the website. Both now share the same data.
 
 Keep tokens private. You can revoke them anytime (website: Settings → Sign in & Sync; GitHub: token settings).
+[![Architecture diagram of ismeseraphina/penguinbrain](https://gitdiagram.com/ismeseraphina/penguinbrain/diagram.png)](https://gitdiagram.com/ismeseraphina/penguinbrain?utm_source=readme&utm_medium=picture)
 
 ## Original MyBrain features
 - Local and private: without signing in, nothing leaves your phone.
